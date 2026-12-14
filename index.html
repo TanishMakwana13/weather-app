@@ -2,178 +2,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Weather App | Tanish Makwana</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #0284c7, #1e3a8a);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    color: white;
-}
-
-.card {
-    width: 100%;
-    max-width: 400px;
-    text-align: center;
-    background: #ffffff20;
-    padding: 30px;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px #0003;
-}
-
-h1 {
-    margin-top: 0;
-}
-
-.search {
-    display: flex;
-    gap: 8px;
-}
-
-input {
-    width: 100%;
-    min-width: 0;
-    padding: 13px;
-    border: 0;
-    border-radius: 8px;
-    outline: none;
-}
-
-button {
-    padding: 13px;
-    border: 0;
-    border-radius: 8px;
-    background: #facc15;
-    color: #222;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-button:hover {
-    background: #fde047;
-}
-
-#result {
-    margin-top: 25px;
-}
-
-#temp {
-    font-size: 55px;
-    font-weight: bold;
-    margin: 15px;
-}
-
-.details {
-    display: flex;
-    justify-content: space-around;
-    margin-top: 25px;
-    gap: 10px;
-}
-
-.details div {
-    background: #ffffff20;
-    padding: 12px;
-    border-radius: 10px;
-    flex: 1;
-}
-
-@media(max-width:350px) {
-    .search {
-        flex-direction: column;
-    }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyCast | Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<div class="card">
-    <h1>🌦️ Weather App</h1>
-    <p>Check Weather of Any City</p>
+<header class="navbar">
+  <div class="brand">☁ Sky<span>Cast</span></div>
 
-    <div class="search">
-        <input id="city" placeholder="Enter city name">
-        <button onclick="getWeather()">Search</button>
+  <div class="nav-actions">
+    <button id="unitBtn" class="nav-btn">°C / °F</button>
+    <button id="themeBtn" class="nav-btn">🌙 Dark</button>
+  </div>
+</header>
+
+<main class="app">
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">LIVE WEATHER DASHBOARD</p>
+      <h1>Weather <span>Forecast</span></h1>
+      <p class="subtitle">Discover weather conditions around the world.</p>
     </div>
 
-    <div id="result">
-        Search a city to see its weather.
-    </div>
-</div>
+    <button id="locationBtn" class="location-btn">
+      📍 Use My Location
+    </button>
+  </section>
 
-<script>
-async function getWeather() {
-    const city = document.getElementById("city").value.trim();
-    const result = document.getElementById("result");
+  <form id="searchForm" class="search-bar">
+    <span>⌕</span>
+    <input id="cityInput" type="text" placeholder="Search city (e.g. Ahmedabad)" required>
+    <button type="submit">Search</button>
+  </form>
 
-    if (!city) {
-        result.textContent = "Please enter a city name.";
-        return;
-    }
+  <div id="recentSearches" class="recent-searches"></div>
 
-    result.textContent = "Loading weather...";
+  <div id="message" class="message"></div>
 
-    const apiKey = "YOUR_API_KEY";
+  <section id="weatherContent" hidden>
 
-    try {
-        const response = await fetch(
-            `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`
-        );
+    <section class="current-weather">
+      <div class="current-main">
+        <div class="location-info">
+          <h2 id="cityName">Ahmedabad</h2>
+          <p id="weatherDate"></p>
+        </div>
 
-        const data = await response.json();
+        <div class="weather-visual">
+          <img id="weatherIcon" src="" alt="Weather icon">
+          <div>
+            <h1 id="temperature">--°C</h1>
+            <p id="weatherDescription">Loading weather...</p>
+          </div>
+        </div>
 
-        if (!response.ok) {
-            throw new Error(data.message || "City not found");
-        }
+        <p id="feelsLike" class="feels-like">Feels like --°C</p>
+        <p id="highLow" class="high-low">H: --° L: --°</p>
+      </div>
 
-        result.innerHTML = "";
+      <div class="sun-info">
+        <div>
+          <span>🌅 Sunrise</span>
+          <strong id="sunrise">--:--</strong>
+        </div>
+        <div>
+          <span>🌇 Sunset</span>
+          <strong id="sunset">--:--</strong>
+        </div>
+      </div>
+    </section>
 
-        const name = document.createElement("h2");
-        name.textContent = data.name;
+    <section class="section-card">
+      <div class="section-heading">
+        <div>
+          <h2>Weather Details</h2>
+          <p>Today's atmospheric conditions</p>
+        </div>
+      </div>
 
-        const temp = document.createElement("div");
-        temp.id = "temp";
-        temp.textContent = Math.round(data.main.temp) + "°C";
+      <div class="details-grid">
+        <div class="detail-card">
+          <span>💧 Humidity</span>
+          <strong id="humidity">--%</strong>
+          <small>Air moisture</small>
+        </div>
 
-        const desc = document.createElement("p");
-        desc.textContent = data.weather[0].description;
+        <div class="detail-card">
+          <span>💨 Wind Speed</span>
+          <strong id="wind">-- km/h</strong>
+          <small>Current wind</small>
+        </div>
 
-        const details = document.createElement("div");
-        details.className = "details";
+        <div class="detail-card">
+          <span>🌡 Pressure</span>
+          <strong id="pressure">-- hPa</strong>
+          <small>Atmospheric pressure</small>
+        </div>
 
-        const humidity = document.createElement("div");
-        humidity.textContent = "Humidity: " + data.main.humidity + "%";
+        <div class="detail-card">
+          <span>👁 Visibility</span>
+          <strong id="visibility">-- km</strong>
+          <small>Visible distance</small>
+        </div>
 
-        const wind = document.createElement("div");
-        wind.textContent = "Wind: " + data.wind.speed + " m/s";
+        <div class="detail-card">
+          <span>☁ Cloud Cover</span>
+          <strong id="clouds">--%</strong>
+          <small>Sky coverage</small>
+        </div>
 
-        details.append(humidity, wind);
-        result.append(name, temp, desc, details);
+        <div class="detail-card">
+          <span>🌍 Coordinates</span>
+          <strong id="coordinates">--, --</strong>
+          <small>Latitude & Longitude</small>
+        </div>
+      </div>
+    </section>
 
-    } catch (error) {
-        result.textContent = "Weather error: " + error.message;
-    }
-}
+    <section class="section-card">
+      <div class="section-heading">
+        <div>
+          <h2>Next Hours</h2>
+          <p>Upcoming weather conditions</p>
+        </div>
+      </div>
+      <div id="hourlyForecast" class="hourly-grid"></div>
+    </section>
 
-document.getElementById("city").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-        getWeather();
-    }
-});
-</script>
+    <section class="section-card">
+      <div class="section-heading">
+        <div>
+          <h2>5-Day Forecast</h2>
+          <p>Weather outlook for the next few days</p>
+        </div>
+      </div>
+      <div id="dailyForecast" class="daily-grid"></div>
+    </section>
 
+  </section>
+
+  <section id="welcomeState" class="welcome-state">
+    <div class="welcome-icon">🌤️</div>
+    <h2>Explore the Weather</h2>
+    <p>Search for a city to see live weather conditions and forecast.</p>
+  </section>
+
+</main>
+
+<footer>
+  SkyCast © 2026 · Powered by OpenWeather
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
-
